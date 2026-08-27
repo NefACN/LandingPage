@@ -64,31 +64,6 @@ type CircuitSideProps = {
   side: "left" | "right";
 };
 
-
-// function CircuitSide({
-//   traces,
-//   progress,
-//   gradientId,
-//   glowId,
-//   pulseDelayOffset,
-//   side,
-// }: CircuitSideProps) {
-//   const traceOpacity = (delay: number) =>
-//     Math.min(Math.max((progress - delay) / (1 - delay || 1), 0), 1);
-
-//   return (
-//     <svg
-//       className={`pointer-events-none absolute top-1/2 hidden h-[340px] w-[260px] -translate-y-1/2 lg:block ${
-//         side === "left" ? "right-full mr-6" : "left-full ml-6"
-//       }`}
-//       viewBox="-10 -20 270 200"
-//       fill="none"
-//     >
-//       {/* ...el resto queda igual... */}
-//     </svg>
-//   );
-// }
-
 function CircuitSide({
   traces,
   progress,
@@ -102,9 +77,12 @@ function CircuitSide({
 
   return (
     <svg
-      className={`pointer-events-none absolute top-1/2 hidden h-[340px] w-[260px] -translate-y-1/2 lg:block ${
-        side === "left" ? "right-full mr-6" : "left-full ml-6"
-      }`}
+      // Clases actualizadas para ser responsivas y anclarse a los extremos del navegador
+      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 h-auto 
+        w-[100px] sm:w-[160px] md:w-[200px] lg:w-[260px] 
+        opacity-30 sm:opacity-70 lg:opacity-100 transition-opacity duration-300
+        ${side === "left" ? "left-0" : "right-0"}
+      `}
       viewBox="-10 -20 270 200"
       fill="none"
     >
@@ -155,24 +133,10 @@ function CircuitSide({
 }
 
 type CircuitDecorationProps = {
-  /** Progreso 0→1, normalmente el valor devuelto por useScrollProgress */
   progress: number;
-  /** Qué lado(s) dibujar. Por defecto ambos. */
   sides?: "left" | "right" | "both";
 };
 
-/**
- * Decoración de circuito con nodos brillantes, reutilizable en cualquier
- * sección. Uso típico:
- *
- *   const sectionRef = useRef<HTMLElement>(null);
- *   const progress = useScrollProgress(sectionRef);
- *   ...
- *   <section ref={sectionRef} className="relative overflow-hidden">
- *     <CircuitDecoration progress={progress} />
- *     ...contenido...
- *   </section>
- */
 function CircuitDecoration({ progress, sides = "both" }: CircuitDecorationProps) {
   const uid = useId().replace(/:/g, "");
   const gradLeftId = `traceGradLeft-${uid}`;
@@ -204,32 +168,30 @@ function CircuitDecoration({ progress, sides = "both" }: CircuitDecorationProps)
         </defs>
       </svg>
 
-      {/* Contenedor "fantasma" del mismo ancho que el contenido (max-w-7xl).
-          Todo lo que se dibuje adentro queda anclado a ESE borde,
-          nunca al borde de la pantalla, así nunca invade el texto. */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="relative mx-auto h-full max-w-7xl">
-          {(sides === "both" || sides === "left") && (
-            <CircuitSide
-              traces={leftTraces}
-              progress={progress}
-              gradientId={gradLeftId}
-              glowId={glowId}
-              pulseDelayOffset={0}
-              side="left"
-            />
-          )}
-          {(sides === "both" || sides === "right") && (
-            <CircuitSide
-              traces={rightTraces}
-              progress={progress}
-              gradientId={gradRightId}
-              glowId={glowId}
-              pulseDelayOffset={0.4}
-              side="right"
-            />
-          )}
-        </div>
+      {/* Contenedor principal ajustado.
+          Al quitar "max-w-7xl mx-auto", obligamos a los elementos internos absolutos 
+          a anclarse a los bordes reales del elemento padre (la pantalla). */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {(sides === "both" || sides === "left") && (
+          <CircuitSide
+            traces={leftTraces}
+            progress={progress}
+            gradientId={gradLeftId}
+            glowId={glowId}
+            pulseDelayOffset={0}
+            side="left"
+          />
+        )}
+        {(sides === "both" || sides === "right") && (
+          <CircuitSide
+            traces={rightTraces}
+            progress={progress}
+            gradientId={gradRightId}
+            glowId={glowId}
+            pulseDelayOffset={0.4}
+            side="right"
+          />
+        )}
       </div>
     </>
   );
