@@ -1,17 +1,27 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Hero from "./sections/Hero/Hero";
+import About from "./sections/About/About";
+import Academies from "./sections/Academies/Academies";
+import Certifications from "./sections/Certifications/Certifications";
+import Events from "./sections/Events/Events";
 
 function App() {
   return (
-    <div className='min-h-screen flex items-center justify-center'>
-      <h1 className='text-5xl font-bold'>
-        POSI?
-      </h1>
-    </div>
-  )
+    <>
+      <Header />
+      <main className="min-h-screen">
+        <Hero />
+        <div className="relative z-10 overflow-hidden rounded-t-[2.5rem] bg-white shadow-[0_-20px_60px_-15px_rgba(35,25,66,0.25)]">
+          <About />
+          <Academies />
+          <Certifications />
+          <Events />
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
 }
 
-export default App
+export default App;
