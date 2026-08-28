@@ -32,7 +32,7 @@
                 transform: `translateY(${(1 - eased) * 12}px)`,
               }}
             >
-              Certificaciones
+              Centro Autorizado Person Vue
             </span>
 
             <h2
@@ -52,9 +52,7 @@
                 transform: `translateY(${(1 - textProgress(0.12)) * 16}px)`,
               }}
             >
-              Las Academias TI brindan acceso a procesos de formación y
-              certificación respaldados por organizaciones líderes del sector
-              tecnológico.
+              Univalle es acreditada como centro Autorizado de Exámenes Pearson VUE [PVTC - UNIVALLE]
             </p>
           </div>
 
@@ -70,14 +68,14 @@
             </h3>
 
             <p className="mt-4 max-w-3xl text-base leading-7 text-[#5c5470]">
-              Las Academias TI cuentan con un convenio que permite acceder a
+              UNIVALLE y Academias TI cuentan con un convenio que permite acceder a
               procesos de evaluación y certificación mediante Pearson VUE,
               plataforma reconocida para la realización de exámenes de
               certificación profesional.
             </p>
 
             <a
-              href="#"
+              href="/certifications"
               className="mt-6 inline-flex rounded-lg bg-[#5e548e] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#231942]"
             >
               Conocer más

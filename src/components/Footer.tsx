@@ -44,18 +44,13 @@ function Footer() {
             </a>
 
             <a
-              href="#eventos"
+              href="#certificaciones"
               className="text-sm text-white/70 transition-colors hover:text-white"
             >
-              Eventos
+              Person Vue
             </a>
 
-            <a
-              href="#contacto"
-              className="text-sm text-white/70 transition-colors hover:text-white"
-            >
-              Contacto
-            </a>
+          
           </nav>
         </div>
 
@@ -73,7 +68,6 @@ function Footer() {
         </div>
       </div>
 
-      {/* Copyright */}
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-7xl px-6 py-5 lg:px-8">
           <p className="text-center text-sm text-white/50">

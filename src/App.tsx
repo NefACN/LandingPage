@@ -7,9 +7,10 @@ import Academies from "./sections/Academies/Academies";
 import Certifications from "./sections/Certifications/Certifications";
 import Events from "./sections/Events/Events";
 
-// Importa tu nueva página
+// Importa tus nuevas páginas (Corregido el error de tipeo "AvademiesPage")
 import CertificationsPage from "../src/pages/CertificationsPage";
 import AboutPage from "../src/pages/AboutPage";
+import AcademiesPage from "../src/pages/AcademiesPage"; 
 
 // 1. Agrupamos tu página principal para mantener el código limpio
 function HomePage() {
@@ -37,10 +38,12 @@ function App() {
         {/* Ruta raíz (tu página principal) */}
         <Route path="/" element={<HomePage />} />
         
-        {/* Ruta para la página de PersonVue */}
+        {/* Rutas de tus páginas separadas */}
         <Route path="/certifications" element={<CertificationsPage />} />
-
-        <Route path="/nosotros" element={<AboutPage/>} />
+        <Route path="/nosotros" element={<AboutPage />} />
+        
+        {/* AQUÍ ESTÁ LA CORRECCIÓN: Ruta completada correctamente */}
+        <Route path="/convenios" element={<AcademiesPage />} />
       </Routes>
 
       <Footer />

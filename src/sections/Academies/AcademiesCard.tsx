@@ -1,4 +1,6 @@
 import { useId, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { generateId } from "../Academies/academiesData";
 
 type Brand = {
   primary: string;
@@ -111,22 +113,21 @@ function AcademyCard({
               animation: `${floatAnim} 4s ease-in-out infinite`,
             }}
           >
-            {initial}
+            {initial} 
           </span>
         )}
       </div>
 
       <h3 className="relative mt-5 text-lg font-semibold text-[#231942]">{name}</h3>
 
-      <a
-        href="#"
+      <Link
+        to={`/convenios#${generateId(name)}`}
         className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5c5470] transition-colors hover:text-[var(--brand-primary)]"
       >
         Conocer más
         <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-      </a>
+      </Link>
     </article>
   );
 }
-
 export default AcademyCard;
