@@ -52,7 +52,7 @@ export const academies: Academy[] = [
     name: "Casio Académico Bolivia",
     description:
       "Programa académico de Casio Bolivia que brinda capacitación a docentes en el uso de calculadoras científicas y gráficas.",
-    logoUrl: "/logos/casio-academico-bolivia.svg",
+    logoUrl: "/imagenes/logos/casio.png",
     brand: { primary: "#EA0029", light: "#FDE7EA" },
   },
   {

@@ -1,30 +1,52 @@
-function PersonVue (){
-    return(
+import React from "react";
 
-    <section>
-        <div>
-            <h1>
-                PERSON VUE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-            </h1>
-        </div>
+const sedes = [
+  {
+    id: 1,
+    title: "UNIVALLE",
+    img: "/imagenes/personVue/PersonaVueUni.png",
+  },
+  {
+    id: 2,
+    title: "La Paz",
+    img: "/imagenes/personVue/PersonVueLP.png",
+  },
+  {
+    id: 3,
+    title: "Cochabamba",
+    img: "/imagenes/personVue/PersonVueCbba.png",
+  },
+  {
+    id: 4,
+    title: "Santa Cruz",
+    img: "/imagenes/personVue/PersonVueSZ.png",
+  },
+];
 
-        <div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <img src="" alt="Person Vue" />
-        </div>
-
-        <div>
-            <img src="" alt="Person Vue LaPaz" />
-        </div>
-
-        <div>
-            <img src="" alt="Person Vue Cochabamba" />
-        </div>
-
-        <div>
-            <img src="" alt="Person VUe Santa Cruz" />
-        </div>
-    </section>
-    )
+export default function CertificationsPage() {
+  return (
+    <main className="w-full bg-[#f3effc] text-[#231942]">
+      <section className="flex w-full flex-col">
+        {sedes.map((sede) => (
+          <article
+            key={sede.id}
+            className="flex h-screen w-full flex-col items-center justify-center p-4 md:p-8"
+          >
+            <figure className="flex h-full w-full max-w-7xl items-center justify-center">
+              <img
+                src={sede.img}
+                alt={`Centro de certificación Pearson Vue en ${sede.title}`}
+                loading="lazy"
+                className="h-full w-full object-contain"
+                style={{
+                  WebkitMaskImage: "radial-gradient(circle, black 40%, transparent 95%)",
+                  maskImage: "radial-gradient(circle, black 40%, transparent 95%)",
+                }}
+              />
+            </figure>
+          </article>
+        ))}
+      </section>
+    </main>
+  );
 }
-
-export default PersonVue;

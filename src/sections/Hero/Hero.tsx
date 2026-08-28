@@ -3,12 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const VIDEO_SRC = "/videos/VideoHero3.mp4";
-const PLAYBACK_RATE = 0.9; // relentización estética
-const CROSSFADE_SECONDS = 0.6; // duración del fundido, ajustada a la velocidad real
-
-// Cifras del hero — reemplaza con los datos reales de tu institución
-const CERTIFICATIONS_COUNT = "+250";
-const INDUSTRY_RECOGNITION = "100%";
+const PLAYBACK_RATE = 0.9;
+const CROSSFADE_SECONDS = 0.6;
 
 function Hero() {
   const videoARef = useRef<HTMLVideoElement>(null);
@@ -16,13 +12,30 @@ function Hero() {
   const activeRef = useRef<"A" | "B">("A");
   const [isLoaded, setIsLoaded] = useState(false);
   const [activeVideo, setActiveVideo] = useState<"A" | "B">("A");
+  
+  // Estado para la animación de entrada al hacer scroll
+  const [showContent, setShowContent] = useState(false);
 
+  // EFECTO DE SCROLL: Detecta cuándo el usuario baja la página
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setShowContent(true);
+      } else {
+        setShowContent(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // EFECTO DE VIDEO: Maneja el cruce y loop infinito sin romperse
   useEffect(() => {
     const videoA = videoARef.current;
     const videoB = videoBRef.current;
     if (!videoA || !videoB) return;
 
-    // Respeta "movimiento reducido": deja el primer frame fijo, sin autoplay
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -32,55 +45,62 @@ function Hero() {
     }
 
     let raf: number;
-    let hasTriggeredSwap = false;
+    let isSwapping = false; // Nuevo control de flujo más robusto
 
     [videoA, videoB].forEach((v) => {
       v.muted = true;
-      v.loop = false; // el loop se maneja a mano para poder cruzar los clips
+      v.loop = false; // El loop es manual
       v.playbackRate = PLAYBACK_RATE;
     });
 
     const tryPlay = (v: HTMLVideoElement) => {
       v.play().catch((err) => {
-        console.log("No funka el Autoplay", err);
+        console.log("Autoplay bloqueado por el navegador", err);
       });
     };
 
     const handleCanPlay = () => setIsLoaded(true);
     const handleLoadedMetadata = () => tryPlay(videoA);
 
-    // El video que está detrás avanza en silencio, listo para tomar el relevo
-    const primeStandby = (standby: HTMLVideoElement) => {
-      standby.currentTime = 0;
-      tryPlay(standby);
-    };
-
+    // Bucle de vigilancia de cuadros
     const watchLoop = () => {
-      const current = activeRef.current === "A" ? videoA : videoB;
-      const standby = activeRef.current === "A" ? videoB : videoA;
+      const currentActive = activeRef.current === "A" ? videoA : videoB;
+      const currentStandby = activeRef.current === "A" ? videoB : videoA;
 
+      // 1. Iniciar el cruce (Fade) si estamos al final del video activo
       if (
-        current.duration &&
-        !isNaN(current.duration) &&
-        current.duration - current.currentTime <= CROSSFADE_SECONDS &&
-        !hasTriggeredSwap
+        !isSwapping &&
+        currentActive.duration &&
+        currentActive.duration - currentActive.currentTime <= CROSSFADE_SECONDS
       ) {
-        hasTriggeredSwap = true;
-        primeStandby(standby);
+        isSwapping = true; // Ponemos el candado
+
+        // Preparamos y damos play al video de reserva
+        currentStandby.currentTime = 0;
+        tryPlay(currentStandby);
+
+        // Cambiamos el estado visual
         activeRef.current = activeRef.current === "A" ? "B" : "A";
         setActiveVideo(activeRef.current);
       }
 
-      // clip sobrepuesto una vez que termina
+      // 2. Apagar cualquier video que llegue a su final para evitar desfases
+      [videoA, videoB].forEach((v) => {
+        if (v.duration && v.currentTime >= v.duration - 0.05) {
+          v.pause();
+        }
+      });
+
+      // 3. Quitar el candado de forma segura
+      // Evaluamos el nuevo video que ya se está mostrando. 
+      // Si ya avanzó un poco (más de medio segundo) quitamos el candado.
+      const newActive = activeRef.current === "A" ? videoA : videoB;
       if (
-        current.duration &&
-        !isNaN(current.duration) &&
-        current.currentTime >= current.duration - 0.05 &&
-        hasTriggeredSwap
+        isSwapping && 
+        newActive.currentTime > 0.5 && 
+        newActive.currentTime < newActive.duration - CROSSFADE_SECONDS - 1
       ) {
-        current.currentTime = 0;
-        current.pause();
-        hasTriggeredSwap = false;
+        isSwapping = false;
       }
 
       raf = requestAnimationFrame(watchLoop);
@@ -100,25 +120,22 @@ function Hero() {
       videoA.removeEventListener("loadedmetadata", handleLoadedMetadata);
       videoA.removeEventListener("canplay", handleCanPlay);
     };
-    // El video activo se sigue con activeRef (no con estado), por eso el
-    // efecto solo necesita montarse una vez: nunca hay que reenganchar
-    // listeners en cada crossfade.
   }, []);
 
   return (
-    <section className="sticky top-0 z-0 min-h-[100svh] overflow-hidden bg-[#f4eeff]">
+    <section className="sticky top-0 z-0 min-h-[100svh] overflow-hidden bg-[#05020a]">
       {/* Videos cruzados */}
       <video
         ref={videoARef}
         muted
         playsInline
         aria-hidden="true"
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out ${
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
           isLoaded && activeVideo === "A" ? "opacity-100" : "opacity-0"
         }`}
         style={{
           transitionDuration: `${CROSSFADE_SECONDS * 1000}ms`,
-          filter: "brightness(1.12) contrast(0.92) saturate(0.85)",
+          filter: "brightness(1) contrast(1) saturate(1)",
           objectPosition: "center 30%",
         }}
       >
@@ -129,116 +146,69 @@ function Hero() {
         muted
         playsInline
         aria-hidden="true"
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out ${
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
           isLoaded && activeVideo === "B" ? "opacity-100" : "opacity-0"
         }`}
         style={{
           transitionDuration: `${CROSSFADE_SECONDS * 1000}ms`,
-          filter: "brightness(1.12) contrast(0.92) saturate(0.85)",
+          filter: "brightness(1) contrast(1) saturate(1)",
           objectPosition: "center 30%",
         }}
       >
         <source src={VIDEO_SRC} type="video/mp4" />
       </video>
 
-      {/* Velo diagonal claro — da legibilidad al texto sin oscurecer el video */}
-      <div
-        className="absolute inset-y-0 left-0 w-[65%] sm:w-[52%]"
-        style={{
-          background:
-            "linear-gradient(115deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.1) 100%)",
-          clipPath: "polygon(0 0, 75% 0, 45% 100%, 0 100%)",
-        }}
-      />
-      <div
-        className="absolute inset-y-0 right-0 w-[40%] sm:w-[30%]"
-        style={{
-          background:
-            "linear-gradient(295deg, rgba(255,255,255,0.5) 0%, transparent 65%)",
-          clipPath: "polygon(30% 0, 100% 0, 100% 100%, 60% 100%)",
-        }}
-      />
+      {/* Contenido Central */}
+      <div className="relative z-10 flex min-h-[100svh] w-full flex-col items-center justify-center px-4">
+        
+        {/* Aura adaptativa al scroll */}
+        <div 
+          className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[40vh] w-[80vw] max-w-4xl rounded-[100%] bg-[#0a0314]/50 blur-[80px] md:blur-[100px] transition-opacity duration-1000 ${
+            showContent ? "opacity-100" : "opacity-0"
+          }`}
+        ></div>
 
-      {/* Contenido */}
-      <div className="relative z-10 flex min-h-[100svh] flex-col">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <div className="grid w-full items-end gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-16">
-            {/* Columna de texto */}
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="h-px w-6 bg-[#7c3aed]/60 sm:w-8" />
-                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#7c3aed] sm:text-[13px] sm:tracking-[0.2em]">
-                  Departamento de Innovación Educativa Academias TI
-                </span>
-              </div>
+        {/* Textos con animación fade-in-up al hacer scroll */}
+        <div 
+          className={`relative flex flex-col items-center text-center transition-all duration-1000 ease-out ${
+            showContent 
+              ? "translate-y-0 opacity-100 blur-none" 
+              : "translate-y-24 opacity-0 blur-sm"
+          }`}
+        >
+          <p className="mb-6 text-[13px] font-bold uppercase tracking-[0.3em] text-[#3d348b] drop-shadow-md sm:text-[13px]">
+            Departamento de Innovación Educativa Academias TI
+          </p>
 
-              <h1 className="mt-5 max-w-2xl text-[2rem] font-bold leading-[1.12] tracking-[-0.01em] text-[#241242] sm:mt-6 sm:text-5xl md:text-6xl md:leading-[1.06] md:tracking-tight">
-                CONECTAMOS PROFESIONALES CON UN MUNDO DE OPORTUNIDADES
-              </h1>
+          <h1 className="max-w-6xl text-[3rem] font-black uppercase leading-[0.95] tracking-tighter text-white drop-shadow-2xl sm:text-[4.5rem] md:text-[6rem] lg:text-[7rem] lg:leading-[0.88]">
+            Conectamos <br className="hidden md:block" /> profesionales
+            <span className="block mt-2 md:mt-4 bg-gradient-to-r from-gray-100 via-[#a78bfa] to-[#4c1d95] bg-clip-text text-transparent drop-shadow-sm">
+              con un mundo de oportunidades
+            </span>
+          </h1>
 
-              <p className="mt-5 max-w-lg text-[15px] leading-7 text-[#4b3b6b]/90 sm:mt-6 sm:text-base md:text-lg">
-                Las Academias TI integran formación especializada y
-                certificaciones internacionales para fortalecer las
-                competencias digitales de la comunidad universitaria.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-4 sm:mt-10 sm:gap-5">
-                <a
-                  href="#academias"
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#6d28d9] px-6 py-3 text-sm font-semibold text-white transition-all hover:gap-3 hover:bg-[#5b21b6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9] focus-visible:ring-offset-2 sm:px-7 sm:py-3.5"
-                >
-                  Explorar academias
-                  <span className="transition-transform group-hover:translate-x-0.5">
-                    →
-                  </span>
-                </a>
-              </div>
-            </div>
-
-            {/* Tarjeta flotante de stats */}
-            <div className="grid grid-cols-2 gap-3 lg:block lg:gap-0">
-              <div className="rounded-2xl border border-[#d8c7ff] bg-white/80 p-4 shadow-sm backdrop-blur-md sm:p-6 lg:rounded-2xl">
-                <p className="text-2xl font-semibold text-[#241242] sm:text-4xl">
-                  {CERTIFICATIONS_COUNT}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-[#4b3b6b]/80 sm:text-sm">
-                  certificaciones internacionales activas este semestre
-                </p>
-                <div className="mt-5 hidden h-px w-full bg-[#d8c7ff] lg:block" />
-                <div className="mt-5 hidden lg:block">
-                  <p className="text-4xl font-semibold text-[#241242]">
-                    {INDUSTRY_RECOGNITION}
-                  </p>
-                  <p className="mt-1 text-sm leading-5 text-[#4b3b6b]/80">
-                    formación reconocida por la industria
-                  </p>
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#d8c7ff] bg-white/80 p-4 shadow-sm backdrop-blur-md sm:p-6 lg:hidden">
-                <p className="text-2xl font-semibold text-[#241242] sm:text-4xl">
-                  {INDUSTRY_RECOGNITION}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-[#4b3b6b]/80 sm:text-sm">
-                  formación reconocida por la industria
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll cue */}
-        <div className="hidden justify-center pb-8 sm:flex">
           <a
             href="#academias"
-            aria-label="Desplazarse hacia abajo"
-            className="flex flex-col items-center gap-2 text-[#4b3b6b]/70 transition-colors hover:text-[#241242] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9] focus-visible:ring-offset-2"
+            className="group mt-14 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#1a0b2e]/80 px-10 py-5 text-base font-bold text-white shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-[#a78bfa]/50 hover:bg-[#2d1b4e] focus-visible:outline-none"
           >
-            <span className="text-[11px] uppercase tracking-[0.2em]">
-              Descubre más
+            Explorar academias
+            <span className="transition-transform duration-300 group-hover:translate-x-2">
+              →
             </span>
-            <span className="h-8 w-px animate-pulse bg-[#4b3b6b]/40" />
           </a>
         </div>
+      </div>
+
+      {/* Indicador de scroll (desaparece al bajar) */}
+      <div 
+        className={`absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 transition-opacity duration-500 ${
+          showContent ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+          Descubre más
+        </span>
+        <div className="h-10 w-px bg-gradient-to-b from-white/50 to-transparent animate-bounce"></div>
       </div>
     </section>
   );
