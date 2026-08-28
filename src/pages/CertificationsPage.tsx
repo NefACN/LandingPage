@@ -29,20 +29,24 @@ export default function CertificationsPage() {
         {sedes.map((sede) => (
           <article
             key={sede.id}
-            className="flex h-screen w-full flex-col items-center justify-center p-4 md:p-8"
+            className="flex h-screen w-full flex-col items-center justify-center p-4 sm:p-6 md:p-8 text-center"
           >
-            <figure className="flex h-full w-full max-w-7xl items-center justify-center">
+         
+
+            <figure className="flex flex-grow w-full max-w-7xl items-center justify-center">
               <img
                 src={sede.img}
                 alt={`Centro de certificación Pearson Vue en ${sede.title}`}
                 loading="lazy"
-                className="h-full w-full object-contain"
+                
+                className="w-auto h-auto max-w-full max-h-[70vh] md:max-h-full object-contain"
                 style={{
                   WebkitMaskImage: "radial-gradient(circle, black 40%, transparent 95%)",
                   maskImage: "radial-gradient(circle, black 40%, transparent 95%)",
                 }}
               />
             </figure>
+
           </article>
         ))}
       </section>
